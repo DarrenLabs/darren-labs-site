@@ -26,6 +26,7 @@ The source of the whole Darren Labs site, the Academy included. Pages are plain 
 ## Structure
 
 ```
+index.html, 404.html   Send visitors of the old GitHub Pages address to the live site. Not part of the build
 src/pages/       One file per page: a line of settings, then the page content
 src/partials/    Head, header, footer, menu and search, shared by every page
 src/static/      Styles, scripts, pictures and _headers, copied as they are
