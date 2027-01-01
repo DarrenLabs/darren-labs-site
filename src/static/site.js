@@ -144,7 +144,7 @@
     btn.dataset.pause = btn.innerHTML; label();
     btn.addEventListener('click', () => { run = !run; label(); if (run) requestAnimationFrame(tick); });
     cv.parentElement.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1; });
-    new ResizeObserver(size).observe(cv);
+    new ResizeObserver(() => requestAnimationFrame(size)).observe(cv);
     new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was && run) requestAnimationFrame(tick); }).observe(cv);
     size(); requestAnimationFrame(tick);
   }
