@@ -70,7 +70,11 @@ for (const file of ls('src/pages').filter((f) => f.endsWith('.html'))) {
 }
 
 // The worker is one file: the QR library, then the Academy code with the badges filled in.
+const files = ls('dist', { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && f.name !== '_headers')
+  .map((f) => `/${f.parentPath.split(/[\\/]/).slice(1).concat(f.name).join('/')}`);
+const urls = files.flatMap((f) => (f === '/index.html' ? ['/', '/index', f] : f.endsWith('.html') ? [f, f.slice(0, -5)] : [f])).sort();
 const worker = read('src/worker/academy.mjs', 'utf8')
+  .replace('/*FILES*/', () => urls.map((u) => JSON.stringify(u)).join(', '))
   .replace('/*BADGES*/', () => [1, 2, 3, 4].map((n) => `${n}: ${JSON.stringify(badge(n))}`).join(', '))
   .replace('/*MARK*/', () => icons.mark);
 write('dist/_worker.js', `${read('src/worker/qrcode.js', 'utf8')}\n${worker}`);

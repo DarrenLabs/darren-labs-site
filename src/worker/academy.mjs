@@ -12,6 +12,7 @@ const GRACE = 5 * MINUTE;
 const STARTS_PER_DAY = 5;
 const DAY = 86400;
 const LIVE_HOST = 'darrenlabs.pages.dev';
+const FILES = new Set([/*FILES*/]);
 const ID = /^DL-\d{4}-\d{4}$/;
 
 const FOUNDER = {
@@ -179,7 +180,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
-    if (!path.startsWith('/api/') && path !== '/certificate') return env.ASSETS.fetch(request);
+    if (!path.startsWith('/api/') && path !== '/certificate') {
+      // Cloudflare's cache can keep a file from an earlier version of the site for a week,
+      // so only ask for files this version has.
+      return FILES.has(path) ? env.ASSETS.fetch(request) : notFound(request, env);
+    }
     const route = `${request.method} ${path}`;
     try {
       const db = records(env, url.hostname);
