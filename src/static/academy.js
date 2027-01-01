@@ -96,7 +96,7 @@
     room.replaceChildren(el('div', { className: 'exam' },
       el('p', { className: 'cap', textContent: 'Level 1 result' }), el('p', { className: 'score', textContent: d.scaledScore }),
       el('h1', { textContent: d.passed ? 'You passed.' : `Not yet. The pass mark is ${d.passMark}.`, tabIndex: -1 }),
-      el('p', { className: 'say', style: 'margin:8px 0 28px', textContent: d.passed ? `${d.correct} of ${d.total} correct. Your credential ${c.id} is on the public record.` : `${d.correct} of ${d.total} correct. The table shows where to study next, and a retake is free.` }),
+      el('p', { className: 'say', style: 'margin:8px 0 28px', textContent: d.passed ? `${d.correct} of ${d.total} correct. Your credential ${c.id.replaceAll('-', '\u2011')} is on the public record.` : `${d.correct} of ${d.total} correct. The table shows where to study next, and a retake is free.` }),
       el('table', {}, el('tbody', {}, ...d.domains.map((x) => el('tr', {}, el('th', { scope: 'row', textContent: x.domain }), el('td', { textContent: `${x.correct} of ${x.total}, ${x.percent}%` }))))),
       el('p', { className: 'acts', style: 'margin-top:28px' }, ...(d.passed
         ? [el('a', { className: 'btn', href: d.certificateUrl, textContent: 'Open certificate' }), el('a', { className: 'btn ghost', href: d.verifyUrl, textContent: 'See the public record' })]
