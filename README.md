@@ -28,9 +28,10 @@ The source of the whole Darren Labs site, the Academy included. Pages are plain 
 ```
 src/pages/       One file per page: a line of settings, then the page content
 src/partials/    Head, header, footer, menu and search, shared by every page
-src/static/      Styles, scripts, drawings and _headers, copied as they are
+src/static/      Styles, scripts, pictures and _headers, copied as they are
 src/worker/      The Academy server: exam, credential records, certificates
-src/art.py       Draws the pictures in src/static/assets/art
+src/print.py     Draws the sky, models, bench and lab note pictures in src/static/assets/art.
+                 tan, blue, orange and pink there are the pictures from the site before this one
 build.mjs        Puts all of it into dist/
 models/          Open-source GLB models from the earlier 3D home page, not used now (see ASSETS.md)
 ```

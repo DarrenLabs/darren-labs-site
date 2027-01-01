@@ -15,6 +15,7 @@ const icons = {
   menu: svg('<path d="M2.5 5h11M2.5 8h11M2.5 11h6.5"/>'),
   x: svg('<path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/>'),
   pause: svg('<path d="M5.5 4v8M10.5 4v8" stroke-width="2"/>'),
+  play: svg('<path d="M5 3.5v9l7.5-4.5z" fill="currentColor"/>'),
   mark: '<svg class="mark" viewBox="56 36 146 168" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M62 41h55c49 0 78 34.5 78 79s-29 79-78 79H62Zm29 25v108h61v-28h-35V66Z"/><circle cx="167" cy="120" r="9" fill="#FFB224"/></svg>',
 };
 const levels = { 1: ['ASSOCIATE', 'AI Power User', '#E8D9B5', '#1A1712', '#1A1712'], 2: ['PROFESSIONAL', 'AI Workflow Builder', '#D9B96A', '#1A1712', '#1A1712'], 3: ['ARCHITECT', 'AI Systems Architect', '#C9962E', '#1A1712', '#1A1712'], 4: ['PRINCIPAL', 'AI Principal', '#14110C', '#FFB224', '#FAF6EE'] };
@@ -32,6 +33,18 @@ const groups = [
 ];
 const groupHtml = groups.map(([name, links]) => `<details><summary>${name}${icons.down}</summary><ul>${links.map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('')}</ul></details>`).join('\n');
 
+// The ink lines of the home page room: a back wall bw by bh percent of the picture,
+// with cols by rows tiles on its edges and deep tiles going back. s is how small the back wall looks.
+const room = (cls, bw, bh, cols, rows, deep, s) => {
+  const d = []; const P = (x, y) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+  const rail = (ux, uy) => { const x = ux * bw / 2, y = uy * bh / 2; d.push(`M${P(50 + x, 50 + y)}L${P(50 + x / s, 50 + y / s)}`); };
+  for (let i = 0; i <= cols; i++) { rail(i / cols * 2 - 1, -1); rail(i / cols * 2 - 1, 1); }
+  for (let i = 1; i < rows; i++) { rail(-1, i / rows * 2 - 1); rail(1, i / rows * 2 - 1); }
+  for (let j = 1; j <= deep; j++) { const z = 1 / (1 + (1 / s - 1) * j / deep) / s, x = bw / 2 * z, y = bh / 2 * z; d.push(`M${P(50 - x, 50 - y)}H${(50 + x).toFixed(2)}V${(50 + y).toFixed(2)}H${(50 - x).toFixed(2)}Z`); }
+  return `<svg class="lines ${cls}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d.join('')}" fill="none" stroke="#141410" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>`;
+};
+const rooms = room('wide', 56, 56, 8, 5, 4, .5) + room('tall', 74, 60, 4, 7, 4, .6);
+
 const part = (n) => read(`src/partials/${n}.html`, 'utf8');
 const shell = { head: part('head'), header: part('header'), footer: part('footer') };
 
@@ -43,6 +56,7 @@ for (const file of ls('src/pages').filter((f) => f.endsWith('.html'))) {
   html = html
     .replaceAll('{{groups}}', groupHtml)
     .replaceAll('{{title}}', meta.title).replaceAll('{{desc}}', meta.desc)
+    .replaceAll('{{room}}', rooms)
     .replaceAll('{{class}}', meta.class || '')
     .replaceAll('{{extra}}', meta.js ? `\n<script src="${meta.js}" defer></script>` : '')
     .replace(/\{\{on:(\w+)\}\}/g, (_, k) => (k === meta.nav ? ' data-on' : ''))

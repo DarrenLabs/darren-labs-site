@@ -1,4 +1,4 @@
-// Darren Labs site behaviour: menus, search, carousel, hero drawing, contact form.
+// Darren Labs site behaviour: menus, search, news filter, contact form.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -74,21 +74,12 @@
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  // Carousel controls on phones
-  $$('.rail').forEach((rail) => {
-    const box = rail.nextElementSibling; if (!box || !box.matches('.rail-c')) return;
-    const [prev, next] = $$('button', box); const count = $('span', box); const n = rail.children.length;
-    const two = (x) => String(x).padStart(2, '0');
-    const at = () => {
-      if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4) return n - 1;
-      const step = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
-      return Math.min(n - 1, Math.round(rail.scrollLeft / step));
-    };
-    const sync = () => { const i = at(); count.textContent = `${two(i + 1)} / ${two(n)}`; prev.disabled = i === 0; next.disabled = i === n - 1; };
-    const go = (d) => { const step = rail.children[1].offsetLeft - rail.children[0].offsetLeft; rail.scrollTo({ left: (at() + d) * step, behavior: calm.matches ? 'auto' : 'smooth' }); };
-    prev.addEventListener('click', () => go(-1)); next.addEventListener('click', () => go(1));
-    rail.addEventListener('scroll', sync, { passive: true }); sync();
-  });
+  // Home: stop or start the clouds
+  const sky = $('.sky > button');
+  if (sky) {
+    const set = (off) => { sky.parentElement.classList.toggle('off', off); sky.setAttribute('aria-label', off ? 'Play the clouds' : 'Pause the clouds'); };
+    set(calm.matches); sky.addEventListener('click', () => set(!sky.parentElement.classList.contains('off')));
+  }
 
   // News filter
   const seg = $('.seg');
@@ -97,58 +88,6 @@
     $$('button', seg).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     $$('.list li').forEach((li) => { li.hidden = b.dataset.k !== 'all' && li.dataset.k !== b.dataset.k; });
   });
-
-  // Hero: a fan impeller seen through its inlet, drawn as a wireframe
-  const cv = $('#fan');
-  if (cv) {
-    const g = cv.getContext('2d'); const btn = $('#fan-toggle');
-    let W = 0, H = 0, R = 0, hub = 0, t = 0.2, run = !calm.matches, seen = true, last = 0, mx = 0, my = 0, tx = 0, ty = 0;
-    const size = () => {
-      const k = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
-      cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0);
-      hub = W > H ? Math.min(H * 0.47, W * 0.3) : W * 0.47; R = hub * (W > H ? 1.95 : 1.8); draw();
-    };
-    const pt = (r, a, z) => {
-      const x = r * Math.cos(a), y = r * Math.sin(a);
-      const X = x + z * (0.10 + mx * 0.12), Y = y * 0.985 + z * (0.16 + my * 0.12), p = 1 / (1 + z / (R * 3.2));
-      return [W / 2 + X * p, H / 2 + Y * p];
-    };
-    const ring = (r, z, c, w) => { g.beginPath(); for (let i = 0; i <= 120; i++) { const q = pt(r, i / 120 * 6.2832, z); i ? g.lineTo(...q) : g.moveTo(...q); } g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
-    const D = () => R * 0.42, N = 14;
-    function draw() {
-      g.fillStyle = '#141410'; g.fillRect(0, 0, W, H);
-      const deep = D();
-      for (let j = 0; j <= 5; j++) ring(R, deep * j / 5, `rgba(240,236,222,${0.30 - j * 0.045})`, j ? 0.6 : 1.3);
-      for (let b = 0; b < N; b++) {
-        const a0 = t + b / N * 6.2832;
-        for (let j = 9; j >= 0; j--) {
-          const z = deep * j / 9; g.beginPath();
-          for (let i = 0; i <= 18; i++) { const u = i / 18; const q = pt(hub + (R - hub) * u, a0 - 0.62 * Math.pow(u, 1.25), z); i ? g.lineTo(...q) : g.moveTo(...q); }
-          const light = 0.5 + 0.5 * Math.cos(a0 - 0.9);
-          g.strokeStyle = b === 0 ? `rgba(255,178,36,${0.95 - j * 0.085})` : `rgba(240,236,222,${(0.20 + 0.5 * light) * (1 - j / 11)})`;
-          g.lineWidth = j ? 0.8 : 1.5; g.stroke();
-        }
-      }
-      ring(hub, deep, 'rgba(240,236,222,.16)', 0.8); ring(hub, 0, 'rgba(240,236,222,.85)', 1.4); ring(hub * 0.975, 0, 'rgba(240,236,222,.35)', 0.7);
-      if (W > 760) {
-        g.font = '12px "IBM Plex Mono",monospace'; g.fillStyle = 'rgba(240,236,222,.72)'; g.textAlign = 'left';
-        g.fillText('DL-001  CENTRIFUGAL FAN, IMPELLER', 18, H - 38); g.fillText('SCALE NTS  ILLUSTRATION', 18, H - 20);
-      }
-    }
-    const tick = (now) => {
-      if (!run || !seen) { last = 0; return; }
-      if (last) t += Math.min(now - last, 50) * 0.00016;
-      last = now; mx += (tx - mx) * 0.05; my += (ty - my) * 0.05; draw(); requestAnimationFrame(tick);
-    };
-    const label = () => { btn.setAttribute('aria-label', run ? 'Pause animation' : 'Play animation'); btn.innerHTML = run ? btn.dataset.pause : '<svg class="i" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z" fill="currentColor"/></svg>'; };
-    btn.dataset.pause = btn.innerHTML; label();
-    btn.addEventListener('click', () => { run = !run; label(); if (run) requestAnimationFrame(tick); });
-    cv.parentElement.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1; });
-    const fit = () => { if (cv.clientWidth !== W || cv.clientHeight !== H) size(); };
-    addEventListener('resize', fit); addEventListener('scroll', fit, { passive: true });
-    new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was && run) requestAnimationFrame(tick); }).observe(cv);
-    size(); requestAnimationFrame(tick);
-  }
 
   // Contact form, sent through Web3Forms
   const form = $('#contact-form');
